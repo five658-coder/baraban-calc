@@ -170,4 +170,116 @@
       const disksWeight = diskAreaSquare * (2 * 0.016 + midDiskCount * 0.010) * 7850;
       const disksCost = disksWeight * CONST.steelSheetKg;
       const metalTotal = shellCost + shaftCost + disksCost;
+      const weldCost = pipe.weldH * CONST.rateWeld;
+      const turnShellCost = (turning === 'yes' && pipe.turnOk) ? (pipe.turnH * CONST.rateTurn) : 0;
+      const turnShaftDisksHours = 1.5 + (shaftLen / 1000) * 0.7 + (pipeDia / 1000) * 1.2 + midDiskCount * 0.35;
+      const turnShaftCost = turnShaftDisksHours * CONST.rateTurn;
+      const keywayCost = (drumType === 'drive') ? (shaftDia <= 60 ? 1500 : 2200) : 0;
+      const workTotal = weldCost + turnShellCost + turnShaftCost + keywayCost + CONST.consumables;
+
+      const areaShell = Math.PI * (pipeDia / 1000) * L_m;
+      let lagPaintTotal = 0;
+      if (lagging > 0) {
+        const rubberCost = areaShell * RUBBER_PRICES[lagging];
+        const workRate = CONST.lagWork * (oldCover === 'yes' ? CONST.oldCoverMult : 1);
+        lagPaintTotal = rubberCost + (areaShell * workRate) + CONST.paintEnds;
+      } else {
+        const areaEnds = 2 * Math.PI * Math.pow((pipeDia / 1000) / 2, 2);
+        lagPaintTotal = (areaShell + areaEnds) * CONST.paintFullM2;
+      }
+
+      const cost1 = metalTotal + workTotal + lagPaintTotal;
+      const basePriceNoVat = cost1 / CONST.costShare;
+      const priceNoVatDiscounted = basePriceNoVat * (1 - discount / 100) + agentFee;
+      const price1WithVat = priceNoVatDiscounted * (1 + CONST.vat);
+      const totalWithVat = price1WithVat * qty;
+      const netProfit1 = (priceNoVatDiscounted - agentFee) - cost1;
+      const bonusTotal = Math.max(0, netProfit1 * CONST.bonusShare * qty);
+
+      document.getElementById('resPrice1').textContent = fmt(price1WithVat);
+      document.getElementById('resTotal').textContent = fmt(totalWithVat);
+      document.getElementById('resBonus').textContent = fmt(bonusTotal);
+      document.getElementById('detMetal').textContent = fmt(metalTotal);
+      document.getElementById('detWork').textContent = fmt(workTotal);
+      document.getElementById('detLag').textContent = fmt(lagPaintTotal);
+      document.getElementById('detCost').textContent = fmt(cost1);
+      document.getElementById('detProfit').textContent = fmt(netProfit1);
+
+      return { drumType, pipeDia, drumLen, shaftDia, shaftLen, qty, lagging, oldCover, price1WithVat, totalWithVat };
+    }
+
+    document.querySelectorAll('input, select').forEach(function(el) {
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    function buildReportText() {
+      const d = calculate();
+      const typeName = d.drumType === 'drive' ? 'Приводной' : 'Натяжной';
+      const lagText = d.lagging > 0 ? (d.lagging + ' мм') : 'Без футеровки';
+      return [
+        '📊 Расчёт барабана (' + typeName + ')',
+        '• Обечайка: Ø' + d.pipeDia + ' × ' + d.drumLen + ' мм',
+        '• Вал: Ø' + d.shaftDia + ' × ' + d.shaftLen + ' мм',
+        '• Футеровка: ' + lagText + (d.oldCover === 'yes' ? ' (старое покрытие +25%)' : ''),
+        '• Количество: ' + d.qty + ' шт.',
+        '• Цена 1 шт (с НДС 22%): ' + fmt(d.price1WithVat),
+        '• Итого партия (с НДС 22%): ' + fmt(d.totalWithVat)
+      ].join('\n');
+    }
+
+    const wa = window.WebApp;
+    if (wa && typeof wa.ready === 'function') {
+      wa.ready();
+    }
+
+    function copyFallback(text, btn, defaultLabel) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        btn.textContent = '✅ Скопировано в буфер!';
+        setTimeout(function() { btn.textContent = defaultLabel; }, 2500);
+      } catch (err) {
+        alert(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('btnSendMax').addEventListener('click', function() {
+      const msg = buildReportText();
+      const btn = this;
+      if (wa && typeof wa.sendData === 'function' && wa.initData) {
+        wa.sendData(msg);
+      } else if (wa && typeof wa.shareContent === 'function') {
+        wa.shareContent({ text: msg });
+      } else {
+        copyFallback(msg, btn, '📤 Отправить расчёт в чат MAX');
+        alert('Расчёт скопирован в буфер обмена — просто вставьте его в нужный чат MAX!');
+      }
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', function() {
+      const msg = buildReportText();
+      const btn = this;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(function() {
+          btn.textContent = '✅ Скопировано!';
+          setTimeout(function() { btn.textContent = '📋 Скопировать текст для клиента'; }, 2000);
+        }).catch(function() {
+          copyFallback(msg, btn, '📋 Скопировать текст для клиента');
+        });
+      } else {
+        copyFallback(msg, btn, '📋 Скопировать текст для клиента');
+      }
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
 
