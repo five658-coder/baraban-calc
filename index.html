@@ -4,71 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Калькулятор барабана</title>
-  <!-- Подключение библиотеки мини-приложений MAX -->
   <script src="https://max.ru"></script>
   <style>
-    :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --border: #e5e7eb;
-    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 30px; }
-    
-    /* Закрепленная шапка с итогами */
-    .sticky-header {
-      position: sticky; top: 0; z-index: 100;
-      background: #1e293b; color: #fff;
-      padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding-bottom: 30px; }
+    .sticky-header { position: sticky; top: 0; z-index: 100; background: #1e293b; color: #fff; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
     .totals-grid { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 8px; }
     .total-label { font-size: 11px; color: #94a3b8; }
     .total-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
     .total-val.bonus { color: #34d399; }
-    .status-bar {
-      margin-top: 8px; padding-top: 6px; border-top: 1px solid #334155;
-      font-size: 12px; display: flex; justify-content: space-between;
-    }
-
-    /* Карточки ввода */
+    .status-bar { margin-top: 8px; padding-top: 6px; border-top: 1px solid #334155; font-size: 12px; display: flex; justify-content: space-between; }
     .container { padding: 12px; max-width: 480px; margin: 0 auto; }
-    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-    
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #e5e7eb; }
+    .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
     .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
     label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; }
-    select, input[type="number"] {
-      width: 100%; height: 42px; padding: 0 12px; font-size: 16px;
-      border: 1px solid var(--border); border-radius: 8px; background: #fff;
-    }
+    select, input[type="number"] { width: 100%; height: 42px; padding: 0 12px; font-size: 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    /* Детализация */
-    details summary { font-size: 13px; font-weight: 600; color: var(--primary); cursor: pointer; }
-    .detail-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    details summary { font-size: 13px; font-weight: 600; color: #2563eb; cursor: pointer; }
+    .detail-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
     .detail-row:last-child { border-bottom: none; font-weight: 700; }
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .btn-primary { width: 100%; height: 48px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn-secondary { width: 100%; height: 44px; background: #e2e8f0; color: #1e293b; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div class="sticky-header">
     <div class="totals-grid">
-      <div>
-        <div class="total-label">1 шт (с НДС 22%)</div>
-        <div class="total-val" id="resPrice1">0 ₽</div>
-      </div>
-      <div>
-        <div class="total-label">Партия (с НДС 22%)</div>
-        <div class="total-val" id="resTotal">0 ₽</div>
-      </div>
-      <div>
-        <div class="total-label">Бонус</div>
-        <div class="total-val bonus" id="resBonus">0 ₽</div>
-      </div>
+      <div><div class="total-label">1 шт (с НДС 22%)</div><div class="total-val" id="resPrice1">0 ₽</div></div>
+      <div><div class="total-label">Партия (с НДС 22%)</div><div class="total-val" id="resTotal">0 ₽</div></div>
+      <div><div class="total-label">Бонус</div><div class="total-val bonus" id="resBonus">0 ₽</div></div>
     </div>
     <div class="status-bar">
       <span id="techStatus">✅ ОК (Приводной)</span>
@@ -80,47 +48,17 @@
     <div class="card">
       <div class="card-title">1. Параметры барабана</div>
       <div class="row-2 field">
-        <div>
-          <label>Тип барабана</label>
-          <select id="drumType">
-            <option value="drive">Приводной</option>
-            <option value="tension">Натяжной</option>
-          </select>
-        </div>
-        <div>
-          <label>Кол-во, шт</label>
-          <input type="number" id="qty" value="1" min="1">
-        </div>
+        <div><label>Тип барабана</label><select id="drumType"><option value="drive">Приводной</option><option value="tension">Натяжной</option></select></div>
+        <div><label>Кол-во, шт</label><input type="number" id="qty" value="1" min="1"></div>
       </div>
-
-      <div class="field">
-        <label>Ø обечайки, мм</label>
-        <select id="pipeDia"></select>
-      </div>
-
+      <div class="field"><label>Ø обечайки, мм</label><select id="pipeDia"></select></div>
       <div class="row-2 field">
-        <div>
-          <label>Длина L, мм</label>
-          <input type="number" id="drumLen" value="1300" step="10">
-        </div>
-        <div>
-          <label>Проточка (≤273)</label>
-          <select id="turning">
-            <option value="no">Нет</option>
-            <option value="yes">Да</option>
-          </select>
-        </div>
+        <div><label>Длина L, мм</label><input type="number" id="drumLen" value="1300" step="10"></div>
+        <div><label>Проточка (≤273)</label><select id="turning"><option value="no">Нет</option><option value="yes">Да</option></select></div>
       </div>
-
       <div class="row-2 field">
-        <div>
-          <label>Ø вала, мм</label>
-          <input type="number" id="shaftDia" value="100" step="5">
-        </div>
-        <div>
-          <label>Длина вала, мм</label>
-          <input type="number" id="shaftLen" value="2100" step="10">
-        </div>
+        <div><label>Ø вала, мм</label><input type="number" id="shaftDia" value="100" step="5"></div>
+        <div><label>Длина вала, мм</label><input type="number" id="shaftLen" value="2100" step="10"></div>
       </div>
     </div>
 
@@ -130,32 +68,15 @@
         <div>
           <label>Футеровка</label>
           <select id="lagging">
-            <option value="0">Нет</option>
-            <option value="6">6 мм</option>
-            <option value="8" selected>8 мм</option>
-            <option value="10">10 мм</option>
-            <option value="12">12 мм</option>
-            <option value="15">15 мм</option>
+            <option value="0">Нет</option><option value="6">6 мм</option><option value="8" selected>8 мм</option>
+            <option value="10">10 мм</option><option value="12">12 мм</option><option value="15">15 мм</option>
           </select>
         </div>
-        <div>
-          <label>Старое покрытие</label>
-          <select id="oldCover">
-            <option value="no">Нет</option>
-            <option value="yes">Да (+25% работа)</option>
-          </select>
-        </div>
+        <div><label>Старое покрытие</label><select id="oldCover"><option value="no">Нет</option><option value="yes">Да (+25% работа)</option></select></div>
       </div>
-
       <div class="row-2 field">
-        <div>
-          <label>Посредник (1 шт), ₽</label>
-          <input type="number" id="agentFee" value="0" step="500">
-        </div>
-        <div>
-          <label>Скидка клиенту, %</label>
-          <input type="number" id="discount" value="0" min="0" max="50">
-        </div>
+        <div><label>Посредник (1 шт), ₽</label><input type="number" id="agentFee" value="0" step="500"></div>
+        <div><label>Скидка клиенту, %</label><input type="number" id="discount" value="0" min="0" max="50"></div>
       </div>
     </div>
 
@@ -171,211 +92,82 @@
         </div>
       </details>
     </div>
-        <!-- Кнопки отправки и копирования -->
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
-      <button type="button" id="btnSendMax" style="width: 100%; height: 48px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;">
-        📤 Отправить расчёт в чат MAX
-      </button>
-      <button type="button" id="btnCopy" style="width: 100%; height: 44px; background: #e2e8f0; color: #1e293b; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer;">
-        📋 Скопировать текст для клиента
-      </button>
-    </div>
 
+    <div class="actions">
+      <button type="button" id="btnSendMax" class="btn-primary">📤 Отправить расчёт в чат MAX</button>
+      <button type="button" id="btnCopy" class="btn-secondary">📋 Скопировать текст для клиента</button>
+    </div>
   </div>
 
-  <!-- СЮДА НА ЭТАПЕ 2 ВСТАВИМ ЛОГИКУ РАСЧЁТОВ -->
   <script>
-    // // 1. СПРАВОЧНИКИ ИЗ EXCEL
-const PIPES = [
-  { dia: 89,  wall: 3.5, weight: 7.38,   priceKg: 46.6672, turnOk: true,  weldH: 1.2, turnH: 0.8 },
-  { dia: 127, wall: 4,   weight: 12.13,  priceKg: 53.2246, turnOk: true,  weldH: 1.4, turnH: 1.0 },
-  { dia: 159, wall: 4.5, weight: 17.15,  priceKg: 46.6672, turnOk: true,  weldH: 1.6, turnH: 1.2 },
-  { dia: 219, wall: 6,   weight: 31.52,  priceKg: 53.2246, turnOk: true,  weldH: 2.0, turnH: 1.5 },
-  { dia: 247, wall: 8,   weight: 48.00,  priceKg: 103.5607,turnOk: true,  weldH: 2.2, turnH: 1.7 },
-  { dia: 273, wall: 6,   weight: 39.51,  priceKg: 59.7820, turnOk: true,  weldH: 2.4, turnH: 1.9 },
-  { dia: 325, wall: 8,   weight: 62.54,  priceKg: 60.6016, turnOk: false, weldH: 2.8, turnH: 0 },
-  { dia: 377, wall: 8,   weight: 72.80,  priceKg: 61.4213, turnOk: false, weldH: 3.2, turnH: 0 },
-  { dia: 426, wall: 10,  weight: 102.59, priceKg: 62.2410, turnOk: false, weldH: 3.8, turnH: 0 },
-  { dia: 530, wall: 10,  weight: 128.24, priceKg: 63.8803, turnOk: false, weldH: 4.5, turnH: 0 },
-  { dia: 630, wall: 12,  weight: 182.89, priceKg: 65.5197, turnOk: false, weldH: 5.5, turnH: 0 }
-];
+    const PIPES = [
+      { dia: 89, wall: 3.5, weight: 7.38, priceKg: 46.6672, turnOk: true, weldH: 1.2, turnH: 0.8 },
+      { dia: 127, wall: 4, weight: 12.13, priceKg: 53.2246, turnOk: true, weldH: 1.4, turnH: 1.0 },
+      { dia: 159, wall: 4.5, weight: 17.15, priceKg: 46.6672, turnOk: true, weldH: 1.6, turnH: 1.2 },
+      { dia: 219, wall: 6, weight: 31.52, priceKg: 53.2246, turnOk: true, weldH: 2.0, turnH: 1.5 },
+      { dia: 247, wall: 8, weight: 48.00, priceKg: 103.5607, turnOk: true, weldH: 2.2, turnH: 1.7 },
+      { dia: 273, wall: 6, weight: 39.51, priceKg: 59.7820, turnOk: true, weldH: 2.4, turnH: 1.9 },
+      { dia: 325, wall: 8, weight: 62.54, priceKg: 60.6016, turnOk: false, weldH: 2.8, turnH: 0 },
+      { dia: 377, wall: 8, weight: 72.80, priceKg: 61.4213, turnOk: false, weldH: 3.2, turnH: 0 },
+      { dia: 426, wall: 10, weight: 102.59, priceKg: 62.2410, turnOk: false, weldH: 3.8, turnH: 0 },
+      { dia: 530, wall: 10, weight: 128.24, priceKg: 63.8803, turnOk: false, weldH: 4.5, turnH: 0 },
+      { dia: 630, wall: 12, weight: 182.89, priceKg: 65.5197, turnOk: false, weldH: 5.5, turnH: 0 }
+    ];
 
-const RUBBER_PRICES = { 0: 0, 6: 7060, 8: 7500, 10: 9080, 12: 10400, 15: 12316 };
+    const RUBBER_PRICES = { 0: 0, 6: 7060, 8: 7500, 10: 9080, 12: 10400, 15: 12316 };
+    const CONST = {
+      steelRoundKg: 52.7328, steelSheetKg: 73.2246, consumables: 1500,
+      rateTurn: 2650, rateWeld: 2400, vat: 0.22, lagWork: 16500,
+      oldCoverMult: 1.25, paintEnds: 1200, paintFullM2: 2500, costShare: 0.6, bonusShare: 0.1
+    };
 
-const CONST = {
-  steelRoundKg: 47.5328 + 5.2,   // Круг Ст45 без НДС + доставка 5.2 руб/кг
-  steelSheetKg: 68.0246 + 5.2,   // Лист Ст45 без НДС + доставка 5.2 руб/кг
-  consumables: 1500,             // Расходники (сварка/метизы)
-  rateTurn: 2650,                // Нормо-час токарный
-  rateWeld: 2400,                // Нормо-час сварочный
-  vat: 0.22,                     // Ставка НДС 22%
-  lagWork: 16500,                // Работа по футеровке, руб/м2
-  oldCoverMult: 1.25,            // Надбавка 25% к работе футеровки при старом покрытии
-  paintEnds: 1200,               // Покраска и грунтовка торцов (если есть футеровка)
-  paintFullM2: 2500,             // Покраска всего барабана (если без футеровки)
-  costShare: 0.6,                // Доля себестоимости в цене
-  bonusShare: 0.1                // Бонус менеджера от чистой прибыли (10%)
-};
+    const pipeSelect = document.getElementById('pipeDia');
+    PIPES.forEach(function(p) {
+      const opt = document.createElement('option');
+      opt.value = p.dia;
+      opt.textContent = 'Ø' + p.dia + ' мм (стенка ' + p.wall + ')';
+      if (p.dia === 426) opt.selected = true;
+      pipeSelect.appendChild(opt);
+    });
 
-// 2. ЗАПОЛНЕНИЕ СПИСКА ТРУБ
-const pipeSelect = document.getElementById('pipeDia');
-PIPES.forEach(p => {
-  const opt = document.createElement('option');
-  opt.value = p.dia;
-  opt.textContent = `Ø${p.dia} мм (стенка ${p.wall})`;
-  if (p.dia === 426) opt.selected = true;
-  pipeSelect.appendChild(opt);
-});
+    function fmt(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
 
-const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+    function calculate() {
+      const drumType = document.getElementById('drumType').value;
+      const qty = Math.max(1, Number(document.getElementById('qty').value) || 1);
+      const pipeDia = Number(pipeSelect.value);
+      const drumLen = Number(document.getElementById('drumLen').value) || 0;
+      const turning = document.getElementById('turning').value;
+      const shaftDia = Number(document.getElementById('shaftDia').value) || 0;
+      const shaftLen = Number(document.getElementById('shaftLen').value) || 0;
+      const lagging = Number(document.getElementById('lagging').value);
+      const oldCover = document.getElementById('oldCover').value;
+      const agentFee = Number(document.getElementById('agentFee').value) || 0;
+      const discount = Number(document.getElementById('discount').value) || 0;
 
-// 3. ОСНОВНОЙ РАСЧЁТ
-function calculate() {
-  const drumType = document.getElementById('drumType').value;
-  const qty = Math.max(1, Number(document.getElementById('qty').value) || 1);
-  const pipeDia = Number(pipeSelect.value);
-  const drumLen = Number(document.getElementById('drumLen').value) || 0;
-  const turning = document.getElementById('turning').value;
-  const shaftDia = Number(document.getElementById('shaftDia').value) || 0;
-  const shaftLen = Number(document.getElementById('shaftLen').value) || 0;
-  const lagging = Number(document.getElementById('lagging').value);
-  const oldCover = document.getElementById('oldCover').value;
-  const agentFee = Number(document.getElementById('agentFee').value) || 0;
-  const discount = Number(document.getElementById('discount').value) || 0;
+      const pipe = PIPES.find(function(p) { return p.dia === pipeDia; }) || PIPES[8];
+      const L_m = drumLen / 1000;
+      const L_shaft_m = shaftLen / 1000;
 
-  const pipe = PIPES.find(p => p.dia === pipeDia);
-  const L_m = drumLen / 1000;
-  const L_shaft_m = shaftLen / 1000;
+      const statusEl = document.getElementById('techStatus');
+      if (turning === 'yes' && !pipe.turnOk) {
+        statusEl.textContent = '⚠️ Проточка только ≤ 273 мм!';
+        statusEl.style.color = '#f87171';
+      } else {
+        statusEl.textContent = '✅ ОК (' + (drumType === 'drive' ? 'Приводной' : 'Натяжной') + ')';
+        statusEl.style.color = '#34d399';
+      }
+      document.getElementById('dimSummary').textContent = 'Ø' + pipeDia + ' × ' + drumLen;
 
-  // Контроль технологии
-  const statusEl = document.getElementById('techStatus');
-  if (turning === 'yes' && !pipe.turnOk) {
-    statusEl.textContent = '⚠️ Проточка только ≤ 273 мм!';
-    statusEl.style.color = '#f87171';
-  } else {
-    statusEl.textContent = `✅ ОК (${drumType === 'drive' ? 'Приводной' : 'Натяжной'})`;
-    statusEl.style.color = '#34d399';
-  }
-  document.getElementById('dimSummary').textContent = `Ø${pipeDia} × ${drumLen}`;
+      const shellCost = L_m * pipe.weight * pipe.priceKg;
+      const billetDia_m = (shaftDia + 10) / 1000;
+      const shaftWeight = Math.PI * Math.pow(billetDia_m / 2, 2) * L_shaft_m * 7850;
+      const shaftCost = shaftWeight * CONST.steelRoundKg;
 
-  // А. Металл с доставкой
-  const shellCost = L_m * pipe.weight * pipe.priceKg;
-  // Вал с припуском +10 мм к диаметру заготовки (плотность 7850 кг/м3)
-  const billetDia_m = (shaftDia + 10) / 1000;
-  const shaftWeight = Math.PI * Math.pow(billetDia_m / 2, 2) * L_shaft_m * 7850;
-  const shaftCost = shaftWeight * CONST.steelRoundKg;
+      const innerDia_m = (pipeDia - 2 * pipe.wall) / 1000;
+      const midDiskCount = drumLen > 700 ? Math.floor((drumLen - 1) / 600) : 0;
+      const diskAreaSquare = Math.pow(innerDia_m + 0.01, 2);
+      const disksWeight = diskAreaSquare * (2 * 0.016 + midDiskCount * 0.010) * 7850;
+      const disksCost = disksWeight * CONST.steelSheetKg;
+      const metalTotal = shellCost + shaftCost + disksCost;
 
-  // Диски: 2 торцевых (16 мм) + промежуточные (10 мм, шаг ~600 мм) из квадрата с припуском
-  const innerDia_m = (pipeDia - 2 * pipe.wall) / 1000;
-  const midDiskCount = drumLen > 700 ? Math.floor((drumLen - 1) / 600) : 0;
-  const diskAreaSquare = Math.pow(innerDia_m + 0.01, 2);
-  const disksWeight = diskAreaSquare * (2 * 0.016 + midDiskCount * 0.010) * 7850;
-  const disksCost = disksWeight * CONST.steelSheetKg;
-
-  const metalTotal = shellCost + shaftCost + disksCost;
-
-  // Б. Работы + шпонпаз
-  const weldCost = pipe.weldH * CONST.rateWeld;
-  const turnShellCost = (turning === 'yes' && pipe.turnOk) ? (pipe.turnH * CONST.rateTurn) : 0;
-  // Токарка вала и дисков (базовая норма + зависимость от габаритов)
-  const turnShaftDisksHours = 1.5 + (shaftLen / 1000) * 0.7 + (pipeDia / 1000) * 1.2 + midDiskCount * 0.35;
-  const turnShaftCost = turnShaftDisksHours * CONST.rateTurn;
-  const keywayCost = (drumType === 'drive') ? (shaftDia <= 60 ? 1500 : 2200) : 0;
-
-  const workTotal = weldCost + turnShellCost + turnShaftCost + keywayCost + CONST.consumables;
-
-  // В. Футеровка + окраска
-  const areaShell = Math.PI * (pipeDia / 1000) * L_m;
-  let lagPaintTotal = 0;
-  if (lagging > 0) {
-    const rubberCost = areaShell * RUBBER_PRICES[lagging];
-    const workRate = CONST.lagWork * (oldCover === 'yes' ? CONST.oldCoverMult : 1);
-    const lagWorkCost = areaShell * workRate;
-    lagPaintTotal = rubberCost + lagWorkCost + CONST.paintEnds;
-  } else {
-    const areaEnds = 2 * Math.PI * Math.pow((pipeDia / 1000) / 2, 2);
-    lagPaintTotal = (areaShell + areaEnds) * CONST.paintFullM2;
-  }
-
-  // Г. Себестоимость, цена и бонус
-  const cost1 = metalTotal + workTotal + lagPaintTotal;
-  const basePriceNoVat = cost1 / CONST.costShare;
-  const priceNoVatDiscounted = basePriceNoVat * (1 - discount / 100) + agentFee;
-  const price1WithVat = priceNoVatDiscounted * (1 + CONST.vat);
-  const totalWithVat = price1WithVat * qty;
-
-  const netProfit1 = (priceNoVatDiscounted - agentFee) - cost1;
-  const bonusTotal = Math.max(0, netProfit1 * CONST.bonusShare * qty);
-
-  // Вывод на экран
-  document.getElementById('resPrice1').textContent = fmt(price1WithVat);
-  document.getElementById('resTotal').textContent = fmt(totalWithVat);
-  document.getElementById('resBonus').textContent = fmt(bonusTotal);
-
-  document.getElementById('detMetal').textContent = fmt(metalTotal);
-  document.getElementById('detWork').textContent = fmt(workTotal);
-  document.getElementById('detLag').textContent = fmt(lagPaintTotal);
-  document.getElementById('detCost').textContent = fmt(cost1);
-  document.getElementById('detProfit').textContent = fmt(netProfit1);
-
-  return { drumType, pipeDia, drumLen, shaftDia, shaftLen, qty, lagging, oldCover, price1WithVat, totalWithVat, bonusTotal };
-}
-
-// Слушатели изменений
-document.querySelectorAll('input, select').forEach(el => {
-  el.addEventListener('input', calculate);
-  el.addEventListener('change', calculate);
-});
-
-// 4. ОТПРАВКА В MAX И КОПИРОВАНИЕ ТЕКСТА
-function buildReportText() {
-  const d = calculate();
-  const typeName = d.drumType === 'drive' ? 'Приводной' : 'Натяжной';
-  const lagText = d.lagging > 0 ? `${d.lagging} мм` : 'Без футеровки';
-  return [
-    `📊 Расчёт барабана (${typeName})`,
-    `• Обечайка: Ø${d.pipeDia} × ${d.drumLen} мм`,
-    `• Вал: Ø${d.shaftDia} × ${d.shaftLen} мм`,
-    `• Футеровка: ${lagText}${d.oldCover === 'yes' ? ' (старое покрытие +25%)' : ''}`,
-    `• Количество: ${d.qty} шт.`,
-    `• Цена 1 шт (с НДС 22%): ${fmt(d.price1WithVat)}`,
-    `• Итого партия (с НДС 22%): ${fmt(d.totalWithVat)}`
-  ].join('\n');
-}
-
-const wa = window.WebApp;
-if (wa && typeof wa.ready === 'function') {
-  wa.ready();
-}
-
-// Кнопка отправки в бот MAX
-document.getElementById('btnSendMax').addEventListener('click', () => {
-  const msg = buildReportText();
-  if (wa && typeof wa.sendData === 'function') {
-    wa.sendData(msg);
-  } else {
-    alert('Отправка доступна только внутри мессенджера MAX. Используйте кнопку «Скопировать текст».');
-  }
-});
-
-// Кнопка копирования в буфер обмена
-document.getElementById('btnCopy').addEventListener('click', async () => {
-  const msg = buildReportText();
-  try {
-    await navigator.clipboard.writeText(msg);
-    const btn = document.getElementById('btnCopy');
-    btn.textContent = '✅ Скопировано!';
-    setTimeout(() => { btn.textContent = '📋 Скопировать текст для клиента'; }, 2000);
-  } catch (e) {
-    alert(msg);
-  }
-});
-
-}
-
-// Первый расчёт при открытии
-calculate();
-
-  </script>
-</body>
-</html>
