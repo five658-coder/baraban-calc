@@ -317,27 +317,50 @@ document.querySelectorAll('input, select').forEach(el => {
   el.addEventListener('change', calculate);
 });
 
-// 4. ИНТЕГРАЦИЯ С МЕССЕНДЖЕРОМ MAX
+// 4. ОТПРАВКА В MAX И КОПИРОВАНИЕ ТЕКСТА
+function buildReportText() {
+  const d = calculate();
+  const typeName = d.drumType === 'drive' ? 'Приводной' : 'Натяжной';
+  const lagText = d.lagging > 0 ? `${d.lagging} мм` : 'Без футеровки';
+  return [
+    `📊 Расчёт барабана (${typeName})`,
+    `• Обечайка: Ø${d.pipeDia} × ${d.drumLen} мм`,
+    `• Вал: Ø${d.shaftDia} × ${d.shaftLen} мм`,
+    `• Футеровка: ${lagText}${d.oldCover === 'yes' ? ' (старое покрытие +25%)' : ''}`,
+    `• Количество: ${d.qty} шт.`,
+    `• Цена 1 шт (с НДС 22%): ${fmt(d.price1WithVat)}`,
+    `• Итого партия (с НДС 22%): ${fmt(d.totalWithVat)}`
+  ].join('\n');
+}
+
 const wa = window.WebApp;
-if (wa) {
+if (wa && typeof wa.ready === 'function') {
   wa.ready();
-  wa.MainButton.setText('ОТПРАВИТЬ РАСЧЁТ В ЧАТ');
-  wa.MainButton.show();
-  wa.MainButton.onClick(() => {
-    const d = calculate();
-    const typeName = d.drumType === 'drive' ? 'Приводной' : 'Натяжной';
-    const lagText = d.lagging > 0 ? `${d.lagging} мм` : 'Без футеровки';
-    const msg = [
-      `📊 Расчёт барабана (${typeName})`,
-      `• Обечайка: Ø${d.pipeDia} × ${d.drumLen} мм`,
-      `• Вал: Ø${d.shaftDia} × ${d.shaftLen} мм`,
-      `• Футеровка: ${lagText}${d.oldCover === 'yes' ? ' (старое покрытие +25%)' : ''}`,
-      `• Количество: ${d.qty} шт.`,
-      `• Цена 1 шт (с НДС 22%): ${fmt(d.price1WithVat)}`,
-      `• Итого партия (с НДС 22%): ${fmt(d.totalWithVat)}`
-    ].join('\n');
+}
+
+// Кнопка отправки в бот MAX
+document.getElementById('btnSendMax').addEventListener('click', () => {
+  const msg = buildReportText();
+  if (wa && typeof wa.sendData === 'function') {
     wa.sendData(msg);
-  });
+  } else {
+    alert('Отправка доступна только внутри мессенджера MAX. Используйте кнопку «Скопировать текст».');
+  }
+});
+
+// Кнопка копирования в буфер обмена
+document.getElementById('btnCopy').addEventListener('click', async () => {
+  const msg = buildReportText();
+  try {
+    await navigator.clipboard.writeText(msg);
+    const btn = document.getElementById('btnCopy');
+    btn.textContent = '✅ Скопировано!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать текст для клиента'; }, 2000);
+  } catch (e) {
+    alert(msg);
+  }
+});
+
 }
 
 // Первый расчёт при открытии
